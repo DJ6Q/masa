@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Masa</title>
+<meta name="claude:search" content="Juego de acción en 3D, prototipo. Manejas un bicho de gelatina sobre una tarta gigante y atacas lanzando trozos de ti mismo: cada disparo te encoge y los rivales pueden comerse los trozos. Hay mapas de tarta, pizza y helado. Partidas de 90 segundos contra tres rivales, con chocolate que sube por los bordes. Se ganan guindas para conseguir personajes, copas para subir de liga hay misiones y salas para jugar con amigos. Se juega en móvil o con teclado y ratón. Colores vivos de pastelería; recuerda a los juegos de arena y a Agar.io.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a1530;--cream:#fff4dc;--pink:#ff4f87;--sun:#ffc526;--sea:#2bb8bd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sea);color:var(--ink);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#g{position:fixed;inset:0;touch-action:none}
+#g canvas{display:block;width:100%;height:100%}
+h1,.big,#time{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:800 18px/1 "Baloo 2",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#time{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:30px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+#time.hot{color:var(--sun);animation:beat .5s infinite alternate}
+@keyframes beat{to{transform:translateX(-50%) scale(1.14)}}
+#rank{position:absolute;left:12px;top:12px;margin:0;padding:0;list-style:none;display:grid;gap:4px;width:118px}
+#rank li{position:relative;height:24px;border-radius:12px;background:#3a153099;color:#fff;font-size:14px;line-height:25px;padding-left:10px;overflow:hidden}
+#rank i{position:absolute;inset:0;transform-origin:left;border-radius:12px}
+#rank span{position:relative}
+#rank .dead{opacity:.45;text-decoration:line-through}
+#mute{position:absolute;right:12px;top:12px;pointer-events:auto;height:44px;padding:0 14px;border-radius:22px;background:var(--cream);font-size:15px}
+#feed{position:absolute;top:142px;left:50%;transform:translateX(-50%);width:min(92vw,460px);text-align:center;font-size:21px;font-weight:800;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .25s}
+#feed.on{opacity:1}
+#el{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cream);border-radius:18px;padding:7px 16px;font-size:15px;white-space:nowrap}
+.tag{position:absolute;left:0;top:0;font-weight:800;font-size:15px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap;will-change:transform}
+.pop{font-size:22px}
+.tag.off{padding:3px 10px;border-radius:12px;border:2px solid #fff;-webkit-text-stroke:0;font-size:13px}
+.stick{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#ffffff40;border:3px solid #ffffff99}
+.stick b{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff}
+#menu{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:12px;overflow:auto}
+#bar{width:100%;max-width:430px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#lg{background:#3a1530cc;color:#fff;border-radius:14px;padding:6px 12px 8px;font-size:14px;line-height:1.3}
+.bar{display:block;height:7px;border-radius:4px;background:#0000002e;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--sun)}
+#lg .bar{background:#ffffff33}
+svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:3px}
+#purse{background:var(--cream);border-radius:22px;padding:8px 14px;font-size:19px}
+#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#pick button{background:#ffe2ad;border-radius:14px;padding:8px 0 7px;font-size:13px;display:grid;justify-items:center;gap:4px;border:3px solid transparent}
+#pick button[aria-pressed=true]{border-color:var(--ink);background:#fff}
+#pick button:focus-visible{outline-color:var(--pink)}
+#pick i{width:32px;height:28px;border-radius:50% 50% 44% 44%;box-shadow:inset 5px 5px 0 -1px #ffffff59}
+#pick .lock i{opacity:.55}
+#pick small{font-size:13px;font-weight:600}
+#card #mis li{grid-template-columns:minmax(0,1fr) auto;font-size:15px}
+#mis b{white-space:nowrap}#mis .bar i{background:var(--pink)}
+#gain{display:flex;justify-content:center;gap:18px;font-size:18px;margin-bottom:6px}
+#card #map{font-weight:800;color:#b32259;margin-bottom:8px}
+#soon{font-size:13px}
+#news:empty{display:none}
+#go.no{background:#d9c7a4;box-shadow:0 6px 0 #a8946c}
+#change{background:none;min-height:44px;margin-top:8px;font-size:16px;text-decoration:underline;width:100%}
+#friends{width:100%;min-height:50px;margin-top:12px;border-radius:18px;background:var(--sea);color:#06303a;font-size:18px;box-shadow:0 5px 0 #178085}
+#online,#card.net>*{display:none}#card.net>#online{display:block}
+#online label{display:block;text-align:left;margin:12px 0 4px;font-size:15px}
+input{width:100%;height:50px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:800 18px "Baloo 2",system-ui,sans-serif;padding:0 12px;user-select:text;-webkit-user-select:text}
+#code{text-transform:uppercase;letter-spacing:.12em}#code::placeholder{text-transform:none;letter-spacing:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.main{width:100%;min-height:50px;border-radius:14px;background:var(--sun);box-shadow:0 5px 0 #b97f00}#make{margin-top:12px}
+button:disabled{opacity:.55;cursor:default}
+#roomcode{font:400 52px/1.1 Chango,"Arial Black",sans-serif;color:var(--pink);letter-spacing:.06em;margin:6px 0}
+#card #who{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px;text-align:left}#card #who li{display:block;background:#ffe2ad;border-radius:12px;padding:8px 14px;font-weight:800}
+#card #nstat{margin:14px 0 0;min-height:1.4em}#back{background:none;min-height:44px;font-size:16px;text-decoration:underline;width:100%}
+#el.dry{background:var(--sun);font-size:17px}
+#card{grid-row:3;width:min(100%,430px);background:var(--cream);border-radius:28px;padding:16px 18px 18px;text-align:center;box-shadow:0 9px 0 var(--ink)}
+h1{font-size:46px;color:var(--pink);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;margin-bottom:4px}
+.big{font-size:25px;margin-bottom:8px}
+#card p{margin:0 0 10px}
+#card ul{margin:0 0 14px;padding:0;list-style:none;text-align:left;display:grid;gap:7px}
+#card li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;line-height:1.25}
+#rules i{width:18px;height:18px;border-radius:50%}
+#res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#res div{background:#ffe2ad;border-radius:14px;padding:8px 4px;font-size:14px;line-height:1.2}
+#res b{display:block;font-size:26px;line-height:1.1}
+#go{width:100%;min-height:60px;border-radius:20px;background:var(--sun);font-size:23px;box-shadow:0 6px 0 #b97f00}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #b97f00}
+#keys{font-size:14px;margin:12px 0 0!important}
+#err{padding:24px;text-align:center;color:#fff}
+[hidden]{display:none!important}
+@media(min-width:700px) and (min-height:560px){#menu{grid-template-rows:auto 1fr;justify-items:start;padding:20px 20px 20px 6vw}#card{grid-row:2;align-self:center}h1{text-align:left}#rank{width:170px}#rank li{height:28px;line-height:29px;font-size:16px}#time{font-size:42px}#feed{top:70px;font-size:26px}}
+@media(prefers-reduced-motion:reduce){#time.hot{animation:none}}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<div id="hud" hidden>
+<ul id="rank"></ul><div id="time">90</div><button id="mute">Sonido: sí</button>
+<div id="feed" role="status"></div><div id="tags"></div><div id="el" hidden></div>
+<div id="stick" class="stick" hidden><b></b></div>
+</div>
+<div id="menu"><div id="bar"><div id="lg"><span id="league"></span><span class="bar"><i id="lbar"></i></span><span id="soon"></span></div><div id="purse" aria-label="Guindas"></div></div><div id="card">
+<div id="intro"><h1>Masa</h1><p id="tagline">Tu cuerpo es tu munición.</p><div id="pick" role="group" aria-label="Elige personaje"></div><p id="desc"></p></div>
+<ul id="rules"><li><i style="background:#ff4f87"></i>Cada lanzamiento te quita un trozo: te vuelves más rápido, pero más frágil.</li>
+<li><i style="background:#ffc526"></i>Recoge trozos para crecer, pero no te escondas: si no aciertas a nadie, te secas.</li>
+<li><i style="background:#5b2a14"></i>El chocolate sube por los bordes. Gana el más grande a los 90 segundos.</li></ul>
+<div id="final" hidden><div class="big" id="ft"></div><p id="fp"></p><div id="res"></div><div id="gain"></div><p id="news"></p></div>
+<ul id="mis" hidden></ul>
+<p id="map"></p><button id="go">Jugar</button><button id="friends">Jugar con amigos</button><button id="change" hidden>Cambiar de personaje</button><p id="keys"></p>
+<div id="online"><div class="big">Con amigos</div>
+<div id="entry"><label for="nick">Tu nombre</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Hasta 12 letras">
+<button id="make" class="main">Crear sala</button>
+<label for="code">O entra en la de un amigo</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Código"><button id="join" class="main">Entrar</button></div></div>
+<div id="lobby" hidden><div id="roomcode"></div><ol id="who"></ol><button id="startnet" class="main">Empezar</button></div>
+<p id="nstat" role="status"></p><button id="back">Salir</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="sim.js"></script>
+<script src="red.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
